@@ -135,8 +135,8 @@ async function main() {
     check(styled.background.includes('linear-gradient') &&
       styled.statsDisplay === 'grid' && styled.cardDisplay === 'flex',
       'Browser applies SessiVue styled gradient, three-column stats and card layout');
-    check(/^1\\.0\\.0-[a-f0-9]{12}$/.test(styled.cssVersion || '') &&
-      /^1\\.0\\.0-[a-f0-9]{12}$/.test(styled.jsVersion || ''),
+    check(/^1\.0\.0-[a-f0-9]{12}$/.test(styled.cssVersion || '') &&
+      /^1\.0\.0-[a-f0-9]{12}$/.test(styled.jsVersion || ''),
       'Asset URLs have content hashes, so repeated 1.0.0 uploads cannot reuse stale styles');
 
     check([true, 1, '1'].includes(await page.evaluate(() => window.sessivueConfig.trackActivity)),

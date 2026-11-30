@@ -17,12 +17,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AMINO_ORBIT_VERSION', '1.0.0' );
-define( 'AMINO_ORBIT_FILE', __FILE__ );
+define( 'SESSIVUE_VERSION', '1.0.0' );
+define( 'SESSIVUE_FILE', __FILE__ );
 
-require_once __DIR__ . '/includes/class-amino-orbit.php';
+require_once __DIR__ . '/includes/class-sessivue.php';
 
-register_activation_hook( __FILE__, array( 'Amino_Orbit', 'activate' ) );
-register_deactivation_hook( __FILE__, array( 'Amino_Orbit', 'deactivate' ) );
+register_activation_hook( __FILE__, array( 'SessiVue_Plugin', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'SessiVue_Plugin', 'deactivate' ) );
 
-add_action( 'plugins_loaded', array( 'Amino_Orbit', 'init' ) );
+add_action( 'plugins_loaded', array( 'SessiVue_Plugin', 'init' ) );

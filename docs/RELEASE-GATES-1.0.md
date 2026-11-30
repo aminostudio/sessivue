@@ -15,7 +15,7 @@
 - [x] Renamed active class, runtime file, JS, AJAX actions, selectors and CSS to SessiVue; all publicly shipped runtime names align.
 - [x] Restricted network-shared session details to network super administrators on Multisite.
 - [x] Preserved site-specific plugin activity records and native WordPress session ownership.
-- [x] Historical predecessor setting keys are read for **one-time compatibility only**, never used as live names.
+- [x] SessiVue activation preserves only its own existing settings, without importing unrelated pre-release options.
 - [ ] All supported PHP smoke suites, WordPress minimum, modern WP browser + AJAX + accessibility, real Multisite test and official Plugin Check green on the **final commit**.
 - [ ] Private ZIP `sessivue-1.0.0.zip` built and verified against final source (single `sessivue/` root, no PO/MO/POT or development files).
 - [ ] Maintainer reviews the new ZIP before uploading it to the **existing** WordPress.org application.

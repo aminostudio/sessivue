@@ -91,7 +91,7 @@ The minimums are WordPress 6.4 and PHP 8.0. English is available by default. Fre
 
 == Changelog ==
 
- = 1.0.0 =
+= 1.0.0 =
 * On Multisite, limits network-shared session details to network super administrators, including AJAX refresh; site administrators and editors cannot access them.
 * Uses consistent SessiVue-only runtime class, AJAX hooks, UI selectors and asset identifiers.
 * Isolates Multisite activity per blog, including GDPR tools and scheduled cleanup. Ambiguous unscoped legacy records are discarded once instead of being migrated between sites.

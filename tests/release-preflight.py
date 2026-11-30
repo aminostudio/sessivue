@@ -81,6 +81,10 @@ def check_sources():
             "Current PHP class and AJAX hooks use SessiVue identity")
     require("sessivueConfig" in (ROOT / "assets/admin.js").read_text(encoding="utf-8"),
             "Current JS configuration uses SessiVue identity")
+    require("hash_file( 'sha256', $path )" in core and
+            "self::asset_version( 'assets/admin.css' )" in core and
+            "self::asset_version( 'assets/admin.js' )" in core,
+            "CSS/JS asset URLs use SHA-256 content hashes even during repeated 1.0.0 reviews")
     require("activity_enabled' => 0" in (ROOT / "includes/class-sessivue.php").read_text(encoding="utf-8"),
             "Activity collection default is OFF")
     require("self::META . '_site_' . (int) get_current_blog_id()" in core,

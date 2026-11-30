@@ -1,29 +1,30 @@
-# SessiVue | Upgrade from Session Radar and Amino Orbit
+# SessiVue | Safe upgrade of the 1.0.0 review candidate
 
-**Name:** SessiVue. **Candidate slug:** `sessivue`. **Version:** 1.0.0 (review candidate). **GitHub repository:** `aminostudio/sessivue`.
+**Plugin:** SessiVue. **Slug:** `sessivue` (assigned). **Version:** 1.0.0. **Repository:** `aminostudio/sessivue`.
 
-## WordPress.org: existing application, not a new submission
+## WordPress.org review
 
-The developer submitted the initial 1.0.0 application as `session-radar` on November 16, 2026. On November 20, the review team requested corrections. The approved new identity is **SessiVue**, but the directory slug is **not reserved or approved** yet. The maintainer must explicitly request `sessivue` in the existing review thread. Per the reviewers’ November 20 instructions, a corrected ZIP may be uploaded to the *existing* application before their slug reservation is confirmed. Do not open a second plugin application. GitHub CI is not WordPress.org approval.
+The existing application was submitted November 16, 2026. WordPress.org reviewers requested additional corrections on November 20, 26 and 30. The `sessivue` slug is assigned, but the plugin has **not yet been approved**. Upload revised ZIPs only to this existing submission and respond in the current reviewer email thread.
 
-## Manual migration on LAB or an installed site
+## Manual LAB upgrade
 
-1. Back up the WordPress database. Note the old settings and whether admin activity monitoring is enabled.
-2. **Deactivate** the previous Session Radar or Amino Orbit plugin before activating SessiVue. Never run two editions together.
-3. Install and activate the new candidate ZIP. The folder must be `sessivue/`, with `sessivue.php` as its entrypoint.
-4. On its first activation, SessiVue copies settings from `session_radar_settings`, or from `amino_orbit_settings` if the former is missing. The settings land in **`sessivue_settings`**. Existing values, including an explicit monitoring opt-in, are retained. A previously missing privacy opt-in remains disabled.
-5. Validate Dashboard widget, session list/filter/search, settings, browser refresh, role access, and FR/ES language packs. Native WordPress authentication sessions are not logged out. Short-lived historical activity observations intentionally start fresh.
-6. After confirming the new settings are intact, delete the old **inactive** plugin if desired. Its uninstall routine can remove only old storage, not SessiVue's isolated data. Recheck settings.
-7. To roll back, deactivate SessiVue before reactivating the older plugin and refer to the database backup.
+1. Back up WordPress database and files. Record SessiVue settings, including the optional admin-activity opt-in.
+2. Deactivate any older **pre-release** edition before installing the current `sessivue/` plugin. Do not run two copies at once.
+3. Upload the reviewed ZIP containing `sessivue/sessivue.php`, then activate SessiVue.
+4. Current SessiVue options (`sessivue_settings`) remain intact. Activation does **not** import unrelated historical options or override existing SessiVue preferences.
+5. Reload open `wp-admin` pages to replace cached JS/CSS, then test the widget, search and filters, 30/60/120/180-second refresh, roles, and privacy opt-in/off.
+6. On Multisite, verify only **network super administrators** see the widget and can refresh shared WordPress sessions. Site administrators and editors must not see network-wide login times, devices or IPs.
+7. Native authentication sessions are never destroyed by SessiVue. To roll back, restore the backed-up plugin and settings after deactivation.
 
-## Storage ownership and privacy
+## Data ownership and confidentiality
 
-- SessiVue: per-blog option `sessivue_settings`, usermeta `_sessivue_presence_site_<blog_id>` and per-blog `sessivue_daily_cleanup`.
-- Pre-fix unscoped `_sessivue_presence` has no reliable blog attribution. The post-review update discards it **once network-wide** and records a network-level migration flag. A failed deletion is retried; no old timestamps are imported or shown. Site-specific disable, erasure and cron cleanup never delete it or another blog’s data.
-- Legacy sources: `session_radar_settings` and `amino_orbit_settings` are read once on new activation when new settings do not exist. SessiVue does not delete legacy settings from Session Radar/Amino Orbit; it removes only its own unsafe unscoped observations during the one-time privacy repair.
-- WordPress alone owns native authentication sessions. IP display and activity monitoring remain opt-in/off by default unless explicitly enabled in migrated settings. Activity is limited to authenticated wp-admin interaction and expires after 24 hours.
-- Technical class `Amino_Orbit`, legacy AJAX action names and DOM/CSS selectors remain internal identifiers for the 1.0.0 review cycle. They are not public plugin branding; altering them requires independent compatibility QA.
+- Site preferences: `sessivue_settings`.
+- Per-site activity usermeta: `_sessivue_presence_site_<blog_id>`; retention via `sessivue_daily_cleanup`.
+- Old unscoped `_sessivue_presence` is unattributable to a site, so the first upgraded request removes it once network-wide without importing it into the new site-specific metadata. Failed removal is retried.
+- Read-only session widget on Multisite is network-super-administrator only; dashboard and AJAX obey identical permissions.
+- Runtime identifiers: `SessiVue_Plugin`, `sessivueConfig`, `sessivue_ping`, `sessivue_refresh`, and `class-sessivue.php`.
+- No visitor tracking and no external telemetry; admin activity signals are disabled by default.
 
-## Release gate
+## Release requirements
 
-Require successful minimum WordPress 6.4 and current WordPress CI, PHP 8.0+, security, i18n, privacy and manual browser tests. The reviewer ZIP must contain a single `sessivue/` root, no gettext PO/MO/POT files, and a matching `sessivue` text domain. No automatic merge into main, production change, LAB deployment, WordPress.org upload, or reviewer email. Confirm the added Multisite test and all prior checks before a corrected ZIP is uploaded.
+PHP 8.0+, WordPress 6.4+, complete GitHub Actions checks including two-blog Multisite, WordPress Plugin Check with zero errors, verified `sessivue-1.0.0.zip` (one `sessivue/` root, no translation catalogs or dev files), manual review and approval workflow. GitHub green does not imply WordPress.org approval.

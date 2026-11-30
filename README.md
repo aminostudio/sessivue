@@ -1,6 +1,6 @@
 # SessiVue 🪐
 
-> **WordPress.org review:** The 1.0.0 candidate was submitted **November 16, 2026**, under its former name `session-radar`. The reviewer requested corrections **November 20, 2026**. **SessiVue** (`sessivue`) is the selected new identity, but its slug is not reserved, the corrected ZIP has not been uploaded, and the plugin is not yet approved. See [migration instructions](docs/SESSIVUE-MIGRATION.md).
+> **WordPress.org review:** SessiVue 1.0.0 is under review through the existing application (initial submission **November 16, 2026**). The assigned slug is `sessivue`; approval is still pending. See [migration instructions](docs/SESSIVUE-MIGRATION.md) and [release gates](docs/RELEASE-GATES-1.0.md).
 
 **A lightweight WordPress dashboard presence monitor, designed by Amino Studio.**
 
@@ -29,7 +29,7 @@ A valid WordPress session is **not proof that someone is at their keyboard**. Th
 - Displays the account name, WordPress roles, login time and browser/OS labels.
 - Optional activity beacons from authenticated admin pages, disabled until an administrator explicitly opts in.
 - Refreshes the dashboard widget every 30, 60, 120 or 180 seconds (60 seconds by default).
-- Configurable read-only visibility for non-administrator roles.
+- Configurable read-only visibility for non-administrator roles on standard WordPress; on Multisite the widget and AJAX session data are restricted to network super administrators.
 - IP addresses hidden by default, optionally visible to administrators only.
 - Responsive, scoped CSS and dependency-free vanilla JavaScript.
 - No telemetry, external APIs, or anonymous visitor tracking.
@@ -42,7 +42,7 @@ A valid WordPress session is **not proof that someone is at their keyboard**. Th
 
 This is site-owner authorization, **not a declaration of consent or legal compliance on behalf of every user**. The site operator must inform affected team members and establish an appropriate legal basis where required. The WordPress Privacy Policy Guide receives editable suggested disclosure text.
 
-[Implementation and release gates](docs/PRIVACY-OPT-IN-DESIGN.md). See also [native export and erasure in v0.3.7](docs/PRIVACY-TOOLS-0.3.7.md).
+[Current release gates](docs/RELEASE-GATES-1.0.md) and [migration/privacy notes](docs/SESSIVUE-MIGRATION.md).
 
 ## Privacy and security
 
@@ -51,7 +51,7 @@ This is site-owner authorization, **not a declaration of consent or legal compli
 - Presence records expire logically after 24 hours and are pruned via per-blog WP-Cron and subsequent interactions. The dashboard, export/erasure and opt-out never read or delete another blog’s activity.
 - Pre-fix unscoped activity cannot be attributed to a blog: a one-time network-wide upgrade migration **discards** those ambiguous old records (without touching native WordPress sessions). It does not migrate or display them.
 - Native WordPress session IP information is hidden unless an administrator opts in.
-- Only administrators can modify settings; authorized roles can receive read-only widget access.
+- Only administrators can modify site settings. On standard WordPress, authorized roles can receive read-only widget access. On Multisite, only network super administrators may view network-wide session details (including login times, devices and IPs), and refresh endpoints enforce the same restriction.
 - Nonces and server-side capability checks protect authenticated AJAX routes.
 - No frontend tracking or external data transfers.
 
@@ -62,7 +62,7 @@ This is site-owner authorization, **not a declaration of consent or legal compli
 ~~~text
 sessivue/
 ├── sessivue.php
-├── includes/class-amino-orbit.php
+├── includes/class-sessivue.php
 ├── assets/admin.css
 ├── assets/admin.js
 ├── uninstall.php
@@ -89,6 +89,7 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 ## Changelog
 
 ### 1.0.0 (stable candidate, awaiting final acceptance)
+- Review correction (November 30, 2026): network super administrator restriction for shared Multisite session details, plus full SessiVue runtime naming normalization.
 - Reviewer follow-up (November 26, 2026): fixed shared-usermeta activity leakage across WordPress Multisite sites, including privacy, cleanup and legacy data.
 - Initial 1.0.0 build submitted for review on November 16, 2026; the WordPress.org Plugin Review Team requested corrections on November 20, 2026.
 - Do not submit publicly until an explicit approval after all release gates pass.
@@ -211,7 +212,7 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 ## Quality assurance
 
 - [v0.3.0 audit evidence](docs/QA-0.3.0.md) distinguishes checks performed from pending WordPress integration tests.
-- [Pre-release QA checklist](https://github.com/aminostudio/session-radar/issues/1) tracks the remaining release gates.
+- [Pre-release QA checklist](https://github.com/aminostudio/sessivue/issues/1) tracks the remaining release gates.
 - [GitHub Actions CI and AJAX authorization checks](docs/CI-0.3.2.md) confirm syntax, smoke, cleanup, gettext and security suites on PHP 8.0, 8.2 and 8.4.
 
 - [Plugin Check 0.3.1 findings](docs/PLUGIN-CHECK-0.3.1.md) records all three warnings and their technical disposition.

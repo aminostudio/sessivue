@@ -353,6 +353,17 @@ final class SessiVue_Plugin {
 		);
 	}
 
+	/**
+	 * Asset URLs must change when CSS or JS changes, even during WordPress.org
+	 * 1.0.0 review updates. A fixed ?ver=1.0.0 reuses stale browser/CDN CSS.
+	 * Hash the asset contents so the cache key follows the shipped bytes.
+	 */
+	private static function asset_version( string $relative_path ): string {
+		$path = dirname( SESSIVUE_FILE ) . '/' . ltrim( $relative_path, '/' );
+		$hash = is_file( $path ) ? hash_file( 'sha256', $path ) : false;
+		return $hash ? SESSIVUE_VERSION . '-' . substr( $hash, 0, 12 ) : SESSIVUE_VERSION;
+	}
+
 	/** Enqueue activity beacons only after site opt-in; keep widget refresh independent. */
 	public static function enqueue_assets( $hook ): void {
 		if ( ! is_user_logged_in() ) {
@@ -366,7 +377,7 @@ final class SessiVue_Plugin {
 				'sessivue-admin',
 				plugins_url( 'assets/admin.css', SESSIVUE_FILE ),
 				array(),
-				SESSIVUE_VERSION
+				self::asset_version( 'assets/admin.css' )
 			);
 		}
 		// A visitor with no widget access never needs the script when opted out.
@@ -377,7 +388,7 @@ final class SessiVue_Plugin {
 			'sessivue-admin',
 			plugins_url( 'assets/admin.js', SESSIVUE_FILE ),
 			array(),
-			SESSIVUE_VERSION,
+			self::asset_version( 'assets/admin.js' ),
 			true
 		);
 		wp_localize_script(

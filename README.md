@@ -89,6 +89,7 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 ## Changelog
 
 ### 1.0.0 (stable candidate, awaiting final acceptance)
+- Fixed stale CSS/JS after same-version ZIP replacement: assets now use content-hash cache keys; browser CI verifies computed SessiVue styling.
 - Review correction (November 30, 2026): network super administrator restriction for shared Multisite session details, plus full SessiVue runtime naming normalization.
 - Reviewer follow-up (November 26, 2026): fixed shared-usermeta activity leakage across WordPress Multisite sites, including privacy, cleanup and legacy data.
 - Initial 1.0.0 build submitted for review on November 16, 2026; the WordPress.org Plugin Review Team requested corrections on November 20, 2026.

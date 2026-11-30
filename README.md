@@ -29,7 +29,7 @@ A valid WordPress session is **not proof that someone is at their keyboard**. Th
 - Displays the account name, WordPress roles, login time and browser/OS labels.
 - Optional activity beacons from authenticated admin pages, disabled until an administrator explicitly opts in.
 - Refreshes the dashboard widget every 30, 60, 120 or 180 seconds (60 seconds by default).
-- Configurable read-only visibility for non-administrator roles.
+- Configurable read-only visibility for non-administrator roles on standard WordPress; on Multisite the widget and AJAX session data are restricted to network super administrators.
 - IP addresses hidden by default, optionally visible to administrators only.
 - Responsive, scoped CSS and dependency-free vanilla JavaScript.
 - No telemetry, external APIs, or anonymous visitor tracking.
@@ -51,7 +51,7 @@ This is site-owner authorization, **not a declaration of consent or legal compli
 - Presence records expire logically after 24 hours and are pruned via per-blog WP-Cron and subsequent interactions. The dashboard, export/erasure and opt-out never read or delete another blog’s activity.
 - Pre-fix unscoped activity cannot be attributed to a blog: a one-time network-wide upgrade migration **discards** those ambiguous old records (without touching native WordPress sessions). It does not migrate or display them.
 - Native WordPress session IP information is hidden unless an administrator opts in.
-- Only administrators can modify settings; authorized roles can receive read-only widget access.
+- Only administrators can modify site settings. On standard WordPress, authorized roles can receive read-only widget access. On Multisite, only network super administrators may view network-wide session details (including login times, devices and IPs), and refresh endpoints enforce the same restriction.
 - Nonces and server-side capability checks protect authenticated AJAX routes.
 - No frontend tracking or external data transfers.
 
@@ -89,6 +89,7 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 ## Changelog
 
 ### 1.0.0 (stable candidate, awaiting final acceptance)
+- Review correction (November 30, 2026): network super administrator restriction for shared Multisite session details, plus full SessiVue runtime naming normalization.
 - Reviewer follow-up (November 26, 2026): fixed shared-usermeta activity leakage across WordPress Multisite sites, including privacy, cleanup and legacy data.
 - Initial 1.0.0 build submitted for review on November 16, 2026; the WordPress.org Plugin Review Team requested corrections on November 20, 2026.
 - Do not submit publicly until an explicit approval after all release gates pass.

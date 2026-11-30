@@ -1,6 +1,6 @@
 # SessiVue 🪐
 
-> **WordPress.org review:** The 1.0.0 candidate was submitted **November 16, 2026**, under its former name `session-radar`. The reviewer requested corrections **November 20, 2026**. **SessiVue** (`sessivue`) is now the assigned WordPress.org slug; approval remains pending. Corrections are being submitted through the existing review application. See [migration instructions](docs/SESSIVUE-MIGRATION.md).
+> **WordPress.org review:** SessiVue 1.0.0 is under review through the existing application (initial submission **November 16, 2026**). The assigned slug is `sessivue`; approval is still pending. See [migration instructions](docs/SESSIVUE-MIGRATION.md) and [release gates](docs/RELEASE-GATES-1.0.md).
 
 **A lightweight WordPress dashboard presence monitor, designed by Amino Studio.**
 

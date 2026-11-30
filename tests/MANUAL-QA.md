@@ -1,35 +1,34 @@
-# Amino Orbit v0.3.0 · Integration and accessibility checklist
+# SessiVue 1.0.0 · Manual WordPress and privacy QA
 
-The isolated smoke tests do not replace actual WordPress/browser testing.
+Automated tests are necessary but do not replace a human review on a backed-up LAB. Never use production accounts for destructive tests.
 
-## Amino #LAB
+## Single-site WordPress LAB
 
-1. Install the v0.3.0 ZIP by replacing the existing plugin.
-2. Confirm settings persist: refresh **30 seconds**, inactivity **5 minutes**, admin-only access, IP addresses hidden.
-3. Keep two sessions (normal and private Firefox) of the same account. Verify sessions 2, users 1, active 2 when both are interacting.
-4. Leave one browser inactive for over 5 minutes. Verify its status becomes Inactive while the native session remains valid.
-5. Explicitly log out of one browser. Verify its session disappears after refresh. Closing a window does not log out.
-6. If an existing editor account is available, enable read-only visibility and then revoke it. Verify permissions and IP redaction.
+1. Verify the plugin folder and entrypoint are `sessivue/sessivue.php`, and the PHP class is `SessiVue_Plugin`.
+2. Install the corrected SessiVue ZIP after database backup. Verify settings under `sessivue_settings` persist.
+3. With monitoring disabled, native WordPress login sessions should appear as **Session open**, not Active.
+4. Explicitly enable admin activity signals, interact in two different authenticated browser sessions, and verify **Active** status, idle threshold and refresh.
+5. Check admin/editor permission boundaries, AJAX nonce enforcement, IP redaction, search, sort, reset and compact view.
+6. Disable monitoring and ensure site-specific observations are removed without terminating native WordPress sessions.
+7. Clear caches and reload old `wp-admin` tabs after replacing the ZIP, since JS and DOM identifiers changed.
 
-## Language
+## Real WordPress Multisite privacy test
 
-- WordPress user profile language English (United States): plugin displays English.
-- Français: bundled French translation loads.
-- Español: bundled Spanish translation loads.
-- Date formats and interpolated counts remain correct; WordPress timezone is Europe/Paris on #LAB.
+1. Create two blogs with a shared WordPress account. Verify each blog uses separate SessiVue observation metadata.
+2. A **local administrator** on a subsite must not see the session widget and must receive HTTP 403 for `sessivue_refresh`, even with a valid nonce.
+3. An authorized local editor must likewise have no access to network-wide session details.
+4. A **network super administrator** can view the widget and refresh the shared sessions.
+5. Check login times, browser/device information and IPs are never leaked to local viewers. Confirm native WordPress session tokens are never changed by the plugin.
+6. Verify opt-out, cleanup and personal-data exporter/eraser affect only the current blog's observations.
+7. Verify an unattributable pre-upgrade observation is discarded once instead of being attributed to a blog.
 
-## Keyboard, reader and layout
+## Languages and accessibility
 
-- Keyboard focus survives a timed refresh while focused inside the widget.
-- Labels for session list and role fieldset are announced by a screen reader.
-- Status labels remain readable without color cues.
-- Validate at 320, 375 and 450 CSS pixels, text zoom to 200%, and forced-colors mode.
-- Hidden browser tabs must not poll; returning to a visible tab should refresh.
+- English is the original source. French and Spanish are delivered through the normal WordPress.org translation-pack mechanism once approved, not bundled in the distribution ZIP.
+- Test keyboard focus during refresh, ARIA feedback, browser tab visibility, forced-colors, 200% text zoom, 320/375/450-pixel layouts and screen-reader announcements.
 
-## Privacy and performance
+## Release gates
 
-- No admin tracking JS on the public frontend and no third-party telemetry.
-- Unauthorized AJAX refresh and invalid nonce are denied.
-- User names are escaped; non-administrators cannot see IPs.
-- Test admin-ajax request cost with concurrent sessions at the optional 30-second interval.
-- Run WordPress Plugin Check and a real WCAG audit before the first public stable release.
+- PHP 8.0/8.2/8.4, WordPress 6.4 and current WordPress, real two-blog Multisite, browser/AJAX/a11y, official Plugin Check.
+- ZIP contains only `sessivue/` runtime files; no tests, translation catalogs or old class filenames.
+- Reviewer-facing ZIP is uploaded only to the existing WordPress.org SessiVue application after maintainer review.

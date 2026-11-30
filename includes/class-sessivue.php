@@ -112,7 +112,7 @@ final class SessiVue_Plugin {
 	/** Set up the WordPress cron cleanup without modifying existing settings. */
 	public static function activate(): void {
 		// One-time, non-destructive settings migration from the pre-approval
-		// Session Radar and Amino SessiVue settings. Isolate new storage from both
+		// pre-release predecessor settings. Isolate new storage from both
 		// previous uninstall routines so migrated SessiVue settings survive.
 		if ( false === get_option( self::OPTION, false ) ) {
 			$previous = get_option( 'session_radar_settings', false );

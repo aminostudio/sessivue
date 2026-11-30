@@ -78,8 +78,8 @@ function current_user_can( $cap ) { return $GLOBALS['sessivue']['admin']; }
 function is_user_logged_in() { return $GLOBALS['sessivue']['logged_in']; }
 function wp_get_current_user() { return $GLOBALS['sessivue']['user']; }
 function get_current_user_id() { return $GLOBALS['sessivue']['user']->ID; }
-function is_multisite() { return false; }
-function is_super_admin() { return true; }
+function is_multisite() { return ! empty( $GLOBALS['sessivue']['multisite'] ); }
+function is_super_admin() { return ! empty( $GLOBALS['sessivue']['superadmin'] ); }
 function check_ajax_referer( $action, $arg, $die ) { return $GLOBALS['sessivue']['nonce']; }
 function wp_get_session_token() { return $GLOBALS['sessivue']['token']; }
 function get_option( $name, $fallback = array() ) { return $GLOBALS['sessivue']['settings']; }
@@ -159,7 +159,29 @@ verify( str_contains( $r->data['html'], 'Refresh: 30 s' ), 'Editor widget uses c
 $GLOBALS['sessivue']['admin'] = true;
 $r = response( 'ajax_refresh' );
 verify( $r->success && str_contains( $r->data['html'], '192.0.2.77' ), 'Administrator can opt in to native session IP display' );
+
+// Multisite: site administrators and allowed local editors cannot see network-wide WordPress sessions.
+$GLOBALS['sessivue']['multisite'] = true;
+$GLOBALS['sessivue']['superadmin'] = false;
+$r = response( 'ajax_refresh' );
+verify( ! $r->success && 403 === $r->http_status,
+    'Subsite administrator is denied session refresh, even with manage_options and a valid nonce' );
+ob_start();
+SessiVue_Plugin::render_widget();
+$forbidden_html = ob_get_clean();
+verify( '' === $forbidden_html, 'Subsite administrator cannot render network-wide session details' );
 $GLOBALS['sessivue']['admin'] = false;
+$r = response( 'ajax_refresh' );
+verify( ! $r->success && 403 === $r->http_status, 'Locally authorized editor denied on Multisite' );
+
+$GLOBALS['sessivue']['admin'] = true;
+$GLOBALS['sessivue']['superadmin'] = true;
+$r = response( 'ajax_refresh' );
+verify( $r->success && str_contains( $r->data['html'], '192.0.2.77' ),
+    'Network super administrator can access shared session details when IP display enabled' );
+$GLOBALS['sessivue']['admin'] = false;
+$GLOBALS['sessivue']['multisite'] = false;
+$GLOBALS['sessivue']['superadmin'] = false;
 
 $r = response( 'ajax_ping' );
 verify( $r->success && true === $r->data['tracked'], 'Valid authenticated interaction is recorded' );

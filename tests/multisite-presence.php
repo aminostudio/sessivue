@@ -145,17 +145,17 @@ function verify( bool $ok, string $message ): void {
 	echo "PASS: $message\n";
 }
 function ping(): array {
-	try { Amino_Orbit::ajax_ping(); } catch ( SessiVue_JSON_Result $e ) { return $e->data; }
+	try { SessiVue_Plugin::ajax_ping(); } catch ( SessiVue_JSON_Result $e ) { return $e->data; }
 	return array();
 }
 function rows(): array {
 	$truncated = false;
-	$method = ( new ReflectionClass( 'Amino_Orbit' ) )->getMethod( 'sessions' );
+	$method = ( new ReflectionClass( 'SessiVue_Plugin' ) )->getMethod( 'sessions' );
 	$method->setAccessible( true );
 	return $method->invokeArgs( null, array( &$truncated ) );
 }
 
-require dirname( __DIR__ ) . '/includes/class-amino-orbit.php';
+require dirname( __DIR__ ) . '/includes/class-sessivue.php';
 $site2 = '_sessivue_presence_site_2';
 $site3 = '_sessivue_presence_site_3';
 $legacy = '_sessivue_presence';
@@ -169,12 +169,12 @@ verify( 1 === count( rows() ) && 'active' === rows()[0]['status'],
 $GLOBALS['multi']['blog'] = 3;
 verify( 1 === count( rows() ) && 'session' === rows()[0]['status'],
 	'Site 3 does not display site 2 activity or unscoped legacy data' );
-verify( array() === Amino_Orbit::export_personal_data( 'shared@example.invalid' )['data'],
+verify( array() === SessiVue_Plugin::export_personal_data( 'shared@example.invalid' )['data'],
 	'Site 3 privacy exporter excludes site 2 and ambiguous legacy data' );
 verify( ! empty( ping()['tracked'] ), 'Site 3 can store its own activity' );
 verify( ! empty( get_user_meta( 7, $site3, true ) ), 'Both site keys coexist for one network user' );
 
-$erase = Amino_Orbit::erase_personal_data( 'shared@example.invalid' );
+$erase = SessiVue_Plugin::erase_personal_data( 'shared@example.invalid' );
 verify( $erase['items_removed'] && ! get_user_meta( 7, $site3, true ) &&
 	! empty( get_user_meta( 7, $site2, true ) ),
 	'Site 3 erasure preserves site 2 metadata and native auth' );
@@ -182,13 +182,13 @@ verify( isset( get_user_meta( 7, 'session_tokens', true )[ $verifier ] ),
 	'Core session token data is unchanged by SessiVue erasure' );
 
 update_user_meta( 7, $site3, array( 'old' => $now - DAY_IN_SECONDS - 60 ) );
-Amino_Orbit::cleanup_presence();
+SessiVue_Plugin::cleanup_presence();
 verify( ! get_user_meta( 7, $site3, true ) &&
 	! empty( get_user_meta( 7, $site2, true ) ),
 	'Site 3 cleanup removes only site 3 expired records' );
 
 update_user_meta( 7, $site3, array( 'recent' => $now ) );
-Amino_Orbit::clear_presence_on_disable(
+SessiVue_Plugin::clear_presence_on_disable(
 	array( 'activity_enabled' => 1 ), array( 'activity_enabled' => 0 )
 );
 verify( ! get_user_meta( 7, $site3, true ) &&
@@ -196,29 +196,29 @@ verify( ! get_user_meta( 7, $site3, true ) &&
 	'Disabling activity on site 3 never deletes site 2 data' );
 $GLOBALS['multi']['options'][3]['activity_enabled'] = 0;
 update_user_meta( 7, $site3, array( 'retry' => $now ) );
-Amino_Orbit::cleanup_presence();
+SessiVue_Plugin::cleanup_presence();
 verify( ! get_user_meta( 7, $site3, true ) && ! empty( get_user_meta( 7, $site2, true ) ),
 	'Disabled site 3 cron retry purges only site 3 observations' );
 
 $GLOBALS['multi']['blog'] = 2;
-verify( count( Amino_Orbit::export_personal_data( 'shared@example.invalid' )['data'] ) === 1,
+verify( count( SessiVue_Plugin::export_personal_data( 'shared@example.invalid' )['data'] ) === 1,
 	'Site 2 exporter still sees only its own observations' );
 verify( ! empty( get_user_meta( 7, $legacy, true ) ),
 	'Per-site erasure, disable, cleanup and exporting leave unattributed legacy rows untouched' );
 
 $GLOBALS['multi']['failed_delete_key'] = $legacy;
-Amino_Orbit::purge_unscoped_legacy_presence();
+SessiVue_Plugin::purge_unscoped_legacy_presence();
 verify( ! get_site_option( 'sessivue_unscoped_legacy_purged_v1' ) &&
 	! empty( get_user_meta( 7, $legacy, true ) ),
 	'Failed one-time network-wide legacy purge retries rather than claiming success' );
 $GLOBALS['multi']['failed_delete_key'] = '';
-Amino_Orbit::purge_unscoped_legacy_presence();
+SessiVue_Plugin::purge_unscoped_legacy_presence();
 verify( get_site_option( 'sessivue_unscoped_legacy_purged_v1' ) &&
 	! get_user_meta( 7, $legacy, true ) &&
 	! empty( get_user_meta( 7, $site2, true ) ),
 	'Ambiguous old rows are discarded once without affecting attributable site 2 data' );
 $before = count( $GLOBALS['multi']['global_deletes'] );
-Amino_Orbit::purge_unscoped_legacy_presence();
+SessiVue_Plugin::purge_unscoped_legacy_presence();
 verify( $before === count( $GLOBALS['multi']['global_deletes'] ),
 	'Completed network-wide legacy migration does not repeat' );
 
@@ -226,7 +226,7 @@ verify( $before === count( $GLOBALS['multi']['global_deletes'] ),
 $GLOBALS['multi']['blog'] = 3;
 $GLOBALS['multi']['options'][3] = array( 'viewer_roles' => array( 'editor' ) );
 update_user_meta( 7, $site3, array( 'previous-preconsent' => $now ) );
-Amino_Orbit::migrate_legacy_privacy();
+SessiVue_Plugin::migrate_legacy_privacy();
 verify( ! get_user_meta( 7, $site3, true ) &&
 	0 === $GLOBALS['multi']['options'][3]['activity_enabled'] &&
 	! empty( get_user_meta( 7, $site2, true ) ),

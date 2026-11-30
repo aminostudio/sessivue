@@ -10,7 +10,7 @@ function get_current_blog_id() { return 1; }
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'MINUTE_IN_SECONDS', 60 );
 
-final class Orbit_Ajax_Response extends RuntimeException {
+final class SessiVue_Ajax_Response extends RuntimeException {
     public bool $success;
     public array $data;
     public int $http_status;
@@ -32,7 +32,7 @@ class WP_User {
         $this->roles        = $roles;
     }
 }
-class Orbit_Test_Roles {
+class SessiVue_Test_Roles {
     public array $roles = array(
         'administrator' => array( 'name' => 'Administrator' ),
         'editor'        => array( 'name' => 'Editor' ),
@@ -44,15 +44,15 @@ class WP_Session_Tokens {
     public static function get_instance( $id ) { return new self( (int) $id ); }
     public function get( $token ) {
         if ( $token !== 'opaque-session-token' ) { return false; }
-        return $GLOBALS['orbit']['sessions'][ $this->user_id ][0] ?? false;
+        return $GLOBALS['sessivue']['sessions'][ $this->user_id ][0] ?? false;
     }
     public function get_all(): array {
-        return $GLOBALS['orbit']['sessions'][ $this->user_id ] ?? array();
+        return $GLOBALS['sessivue']['sessions'][ $this->user_id ] ?? array();
     }
 }
 
 $now = time();
-$GLOBALS['orbit'] = array(
+$GLOBALS['sessivue'] = array(
     'logged_in' => true,
     'admin'     => false,
     'nonce'     => true,
@@ -74,20 +74,22 @@ $GLOBALS['orbit'] = array(
     'writes'    => 0,
 );
 
-function current_user_can( $cap ) { return $GLOBALS['orbit']['admin']; }
-function is_user_logged_in() { return $GLOBALS['orbit']['logged_in']; }
-function wp_get_current_user() { return $GLOBALS['orbit']['user']; }
-function get_current_user_id() { return $GLOBALS['orbit']['user']->ID; }
-function check_ajax_referer( $action, $arg, $die ) { return $GLOBALS['orbit']['nonce']; }
-function wp_get_session_token() { return $GLOBALS['orbit']['token']; }
-function get_option( $name, $fallback = array() ) { return $GLOBALS['orbit']['settings']; }
+function current_user_can( $cap ) { return $GLOBALS['sessivue']['admin']; }
+function is_user_logged_in() { return $GLOBALS['sessivue']['logged_in']; }
+function wp_get_current_user() { return $GLOBALS['sessivue']['user']; }
+function get_current_user_id() { return $GLOBALS['sessivue']['user']->ID; }
+function is_multisite() { return false; }
+function is_super_admin() { return true; }
+function check_ajax_referer( $action, $arg, $die ) { return $GLOBALS['sessivue']['nonce']; }
+function wp_get_session_token() { return $GLOBALS['sessivue']['token']; }
+function get_option( $name, $fallback = array() ) { return $GLOBALS['sessivue']['settings']; }
 function wp_parse_args( $settings, $defaults ) { return array_merge( $defaults, $settings ); }
-function wp_roles() { return new Orbit_Test_Roles(); }
-function get_users( $args ) { return $GLOBALS['orbit']['sessions'] ? array( $GLOBALS['orbit']['user'] ) : array(); }
-function get_user_meta( $id, $key, $single ) { return $GLOBALS['orbit']['presence'][ $id ] ?? array(); }
+function wp_roles() { return new SessiVue_Test_Roles(); }
+function get_users( $args ) { return $GLOBALS['sessivue']['sessions'] ? array( $GLOBALS['sessivue']['user'] ) : array(); }
+function get_user_meta( $id, $key, $single ) { return $GLOBALS['sessivue']['presence'][ $id ] ?? array(); }
 function update_user_meta( $id, $key, $value ) {
-    ++$GLOBALS['orbit']['writes'];
-    $GLOBALS['orbit']['presence'][ $id ] = $value;
+    ++$GLOBALS['sessivue']['writes'];
+    $GLOBALS['sessivue']['presence'][ $id ] = $value;
 }
 function absint( $x ) { return abs( (int) $x ); }
 function sanitize_key( $value ) { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $value ) ); }
@@ -104,10 +106,10 @@ function esc_attr__( $text, $domain ) { return esc_attr( $text ); }
 function admin_url( $url ) { return 'https://example.test/wp-admin/' . $url; }
 function translate_user_role( $role ) { return $role; }
 function wp_send_json_error( $data, $http_status = 200 ) {
-    throw new Orbit_Ajax_Response( false, $data, $http_status );
+    throw new SessiVue_Ajax_Response( false, $data, $http_status );
 }
 function wp_send_json_success( $data, $http_status = 200 ) {
-    throw new Orbit_Ajax_Response( true, $data, $http_status );
+    throw new SessiVue_Ajax_Response( true, $data, $http_status );
 }
 function verify( bool $condition, string $description ): void {
     if ( ! $condition ) {
@@ -116,77 +118,77 @@ function verify( bool $condition, string $description ): void {
     }
     echo "PASS: $description\n";
 }
-function response( string $method ): Orbit_Ajax_Response {
+function response( string $method ): SessiVue_Ajax_Response {
     try {
-        call_user_func( array( 'Amino_Orbit', $method ) );
-    } catch ( Orbit_Ajax_Response $response ) {
+        call_user_func( array( 'SessiVue_Plugin', $method ) );
+    } catch ( SessiVue_Ajax_Response $response ) {
         return $response;
     }
     throw new RuntimeException( 'Missing JSON response from ' . $method );
 }
 
-require dirname( __DIR__ ) . '/includes/class-amino-orbit.php';
+require dirname( __DIR__ ) . '/includes/class-sessivue.php';
 
 // Unauthorized reads must fail even when the AJAX nonce is valid.
 $r = response( 'ajax_refresh' );
 verify( ! $r->success && 403 === $r->http_status, 'Unapproved editor cannot list authenticated sessions' );
 
-$GLOBALS['orbit']['logged_in'] = false;
+$GLOBALS['sessivue']['logged_in'] = false;
 $r = response( 'ajax_refresh' );
 verify( ! $r->success && 403 === $r->http_status, 'Anonymous session cannot refresh widget' );
 $r = response( 'ajax_ping' );
 verify( ! $r->success && 403 === $r->http_status, 'Anonymous session cannot report activity' );
-verify( 0 === $GLOBALS['orbit']['writes'], 'Forbidden requests do not write presence metadata' );
+verify( 0 === $GLOBALS['sessivue']['writes'], 'Forbidden requests do not write presence metadata' );
 
-$GLOBALS['orbit']['logged_in'] = true;
-$GLOBALS['orbit']['settings']['viewer_roles'] = array( 'editor' );
-$GLOBALS['orbit']['nonce'] = false;
+$GLOBALS['sessivue']['logged_in'] = true;
+$GLOBALS['sessivue']['settings']['viewer_roles'] = array( 'editor' );
+$GLOBALS['sessivue']['nonce'] = false;
 $r = response( 'ajax_refresh' );
 verify( ! $r->success && 403 === $r->http_status, 'Authorized role still requires a valid refresh nonce' );
 $r = response( 'ajax_ping' );
 verify( ! $r->success && 403 === $r->http_status, 'Authenticated ping still requires valid nonce' );
-verify( 0 === $GLOBALS['orbit']['writes'], 'Invalid nonces do not update stored presence' );
+verify( 0 === $GLOBALS['sessivue']['writes'], 'Invalid nonces do not update stored presence' );
 
-$GLOBALS['orbit']['nonce'] = true;
+$GLOBALS['sessivue']['nonce'] = true;
 $r = response( 'ajax_refresh' );
 verify( $r->success && isset( $r->data['html'] ), 'Authorized editor can receive the dashboard widget' );
 verify( str_contains( $r->data['html'], 'Test Editor' ), 'Authorized editor sees current valid sessions' );
 verify( ! str_contains( $r->data['html'], '192.0.2.77' ), 'Native IP never exposed to editor, even if enabled' );
 verify( str_contains( $r->data['html'], 'Refresh: 30 s' ), 'Editor widget uses configured refresh setting' );
 
-$GLOBALS['orbit']['admin'] = true;
+$GLOBALS['sessivue']['admin'] = true;
 $r = response( 'ajax_refresh' );
 verify( $r->success && str_contains( $r->data['html'], '192.0.2.77' ), 'Administrator can opt in to native session IP display' );
-$GLOBALS['orbit']['admin'] = false;
+$GLOBALS['sessivue']['admin'] = false;
 
 $r = response( 'ajax_ping' );
 verify( $r->success && true === $r->data['tracked'], 'Valid authenticated interaction is recorded' );
-verify( 1 === $GLOBALS['orbit']['writes'], 'First ping creates one presence write' );
-$stored = $GLOBALS['orbit']['presence'][7];
+verify( 1 === $GLOBALS['sessivue']['writes'], 'First ping creates one presence write' );
+$stored = $GLOBALS['sessivue']['presence'][7];
 verify( 1 === count( $stored ), 'One derived session identifier is stored' );
 verify( ! str_contains( json_encode( $stored ), 'opaque-session-token' ), 'Raw WordPress session token is never stored' );
 verify( 64 === strlen( array_key_first( $stored ) ), 'Session identity uses 64-character HMAC digest' );
 $r = response( 'ajax_ping' );
-verify( $r->success && 1 === $GLOBALS['orbit']['writes'], 'Rapid repeat ping does not duplicate writes' );
+verify( $r->success && 1 === $GLOBALS['sessivue']['writes'], 'Rapid repeat ping does not duplicate writes' );
 
-$GLOBALS['orbit']['token'] = '';
+$GLOBALS['sessivue']['token'] = '';
 $r = response( 'ajax_ping' );
 verify( $r->success && false === $r->data['tracked'], 'Missing WordPress session token is not tracked' );
-verify( 1 === $GLOBALS['orbit']['writes'], 'Missing token creates no metadata' );
+verify( 1 === $GLOBALS['sessivue']['writes'], 'Missing token creates no metadata' );
 
-$GLOBALS['orbit']['token'] = 'opaque-session-token';
-$GLOBALS['orbit']['sessions'][7][0]['expiration'] = time() - 2;
+$GLOBALS['sessivue']['token'] = 'opaque-session-token';
+$GLOBALS['sessivue']['sessions'][7][0]['expiration'] = time() - 2;
 $r = response( 'ajax_ping' );
 verify( $r->success && false === $r->data['tracked'], 'Expired WordPress session is not tracked' );
-verify( 1 === $GLOBALS['orbit']['writes'], 'Expired session does not extend presence metadata' );
+verify( 1 === $GLOBALS['sessivue']['writes'], 'Expired session does not extend presence metadata' );
 
 // Explicit site-wide opt-out must be enforced on the server, including
 // malicious or outdated authenticated clients that still submit valid nonces.
-$GLOBALS['orbit']['sessions'][7][0]['expiration'] = time() + 3600;
-$GLOBALS['orbit']['settings']['activity_enabled'] = 0;
+$GLOBALS['sessivue']['sessions'][7][0]['expiration'] = time() + 3600;
+$GLOBALS['sessivue']['settings']['activity_enabled'] = 0;
 $r = response( 'ajax_ping' );
 verify( $r->success && false === $r->data['tracked'], 'Disabled monitoring declines valid authenticated pings' );
-verify( 1 === $GLOBALS['orbit']['writes'], 'Disabled monitoring never writes presence metadata' );
+verify( 1 === $GLOBALS['sessivue']['writes'], 'Disabled monitoring never writes presence metadata' );
 verify( str_contains( response( 'ajax_refresh' )->data['html'], 'Session open' ), 'Disabled monitoring shows open sessions without old activity status' );
 
 echo "All AJAX security checks passed.\n";

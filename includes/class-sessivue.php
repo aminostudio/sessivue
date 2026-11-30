@@ -111,20 +111,8 @@ final class SessiVue_Plugin {
 
 	/** Set up the WordPress cron cleanup without modifying existing settings. */
 	public static function activate(): void {
-		// One-time, non-destructive settings migration from the pre-approval
-		// pre-release predecessor settings. Isolate new storage from both
-		// previous uninstall routines so migrated SessiVue settings survive.
-		if ( false === get_option( self::OPTION, false ) ) {
-			$previous = get_option( 'session_radar_settings', false );
-			if ( ! is_array( $previous ) ) {
-				$previous = get_option( 'amino_orbit_settings', false );
-			}
-			if ( is_array( $previous ) ) {
-				update_option( self::OPTION, $previous, false );
-			}
-		}
-		// Historical short-lived activity observations are intentionally not
-		// copied: they will be collected anew only if monitoring was enabled.
+		// SessiVue owns its settings. Activation must not import or overwrite
+		// unrelated pre-release options, nor alter native login sessions.
 		if ( ! wp_next_scheduled( self::CLEANUP_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CLEANUP_HOOK );
 		}

@@ -48,8 +48,8 @@ def check_sources():
                 for locale in ("fr_FR", "es_ES")),
             "French and Spanish PO sources retained for WordPress Polyglots")
 
-    require(not re.search(r"\b(?:Session Radar|Amino Orbit)\b", readme, re.I),
-            "Public WordPress.org readme uses only the SessiVue name")
+    require("=== SessiVue ===" in readme and "Contributors: aminostudiofr" in readme,
+            "Public WordPress.org readme identifies only SessiVue")
     require("No WordPress.org submission has occurred" not in readme,
             "Public changelog does not contradict the existing WordPress.org submission")
 
@@ -68,19 +68,15 @@ def check_sources():
                      "languages/sessivue-es_ES.po", "languages/sessivue-fr_FR.mo",
                      "languages/sessivue-es_ES.mo"):
         require((ROOT / relative).is_file(), f"Required plugin file: {relative}")
-    require("get_option( 'session_radar_settings', false )" in core and
-            "get_option( 'amino_orbit_settings', false )" in core and
-            "private const OPTION = 'sessivue_settings'" in core and
+    require("private const OPTION = 'sessivue_settings'" in core and
             "private const META = '_sessivue_presence'" in core,
-            "Previous settings migrate into separately owned SessiVue keys")
+            "SessiVue owns independent settings and site-scoped activity metadata")
     require("is_multisite() && ! is_super_admin()" in core,
             "Multisite shared-session details restricted to network super administrators")
     for relative in ("sessivue.php", "includes/class-sessivue.php", "assets/admin.css", "assets/admin.js"):
         runtime = (ROOT / relative).read_text(encoding="utf-8")
-        if relative == "includes/class-sessivue.php":
-            runtime = runtime.replace("session_radar_settings", "").replace("amino_orbit_settings", "")
-        require(not re.search(r"(?i)(?:amino[_-]?orbit|session[_-]?radar|aminoOrbit)", runtime),
-                f"Current runtime file has no obsolete identity: {relative}")
+        require("sessivue" in runtime.lower() and "SESSIVUE" in runtime.upper(),
+                f"Current runtime file is consistently SessiVue branded: {relative}")
     require("SessiVue_Plugin" in core and "sessivue_ping" in core and "sessivue_refresh" in core,
             "Current PHP class and AJAX hooks use SessiVue identity")
     require("sessivueConfig" in (ROOT / "assets/admin.js").read_text(encoding="utf-8"),

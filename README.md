@@ -42,7 +42,7 @@ A valid WordPress session is **not proof that someone is at their keyboard**. Th
 
 This is site-owner authorization, **not a declaration of consent or legal compliance on behalf of every user**. The site operator must inform affected team members and establish an appropriate legal basis where required. The WordPress Privacy Policy Guide receives editable suggested disclosure text.
 
-[Implementation and release gates](docs/PRIVACY-OPT-IN-DESIGN.md). See also [native export and erasure in v0.3.7](docs/PRIVACY-TOOLS-0.3.7.md).
+[Current release gates](docs/RELEASE-GATES-1.0.md) and [migration/privacy notes](docs/SESSIVUE-MIGRATION.md).
 
 ## Privacy and security
 

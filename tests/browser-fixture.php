@@ -2,7 +2,7 @@
 /**
  * Browser QA fixture. Only permitted inside the GitHub Actions disposable WP.
  *
- * ORBIT_BROWSER_FIXTURE_MODE=setup|idle|allow-editor|locale-fr|locale-es|locale-en|monitoring-off|monitoring-on wp eval-file tests/browser-fixture.php
+ * SESSIVUE_BROWSER_FIXTURE_MODE=setup|idle|allow-editor|locale-fr|locale-es|locale-en|monitoring-off|monitoring-on wp eval-file tests/browser-fixture.php
  *
  * This file MUST NOT be run against Amino #LAB or any real WordPress site.
  */
@@ -13,13 +13,13 @@ $site = (string) home_url();
 if ( 'SessiVue CI' !== get_option( 'blogname' ) || ! preg_match( '~^http://127\\.0\\.0\\.1:8080/?$~', $site ) ) {
     WP_CLI::error( 'Browser fixture refused: requires disposable local CI WordPress.' );
 }
-$mode  = (string) getenv( 'ORBIT_BROWSER_FIXTURE_MODE' );
-$admin = get_user_by( 'login', 'orbit_ci_admin' );
+$mode  = (string) getenv( 'SESSIVUE_BROWSER_FIXTURE_MODE' );
+$admin = get_user_by( 'login', 'sessivue_ci_admin' );
 if ( ! $admin instanceof WP_User ) {
     WP_CLI::error( 'Missing disposable CI administrator.' );
 }
 if ( 'setup' === $mode ) {
-    $editor = get_user_by( 'login', 'orbit_ci_editor' );
+    $editor = get_user_by( 'login', 'sessivue_ci_editor' );
     if ( ! $editor instanceof WP_User ) {
         WP_CLI::error( 'Missing disposable CI editor.' );
     }

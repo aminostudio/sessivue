@@ -125,7 +125,7 @@ msgstr ""
 msgid "If enabled, SessiVue records the time of recent interactions in the WordPress administration area for authenticated user sessions. It does not record public-site visits or send data to external services."
 msgstr ""
 
-msgid "Activity older than 24 hours is no longer shown. Stored records are deleted on later interactions or during WordPress scheduled cleanup, which may run later. Turning monitoring off deletes Orbit activity records immediately. WordPress manages login sessions separately."
+msgid "Activity older than 24 hours is no longer shown. Stored records are deleted on later interactions or during WordPress scheduled cleanup, which may run later. Turning monitoring off deletes SessiVue activity records immediately. WordPress manages login sessions separately."
 msgstr ""
 
 msgid "SessiVue admin activity"

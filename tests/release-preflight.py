@@ -73,6 +73,18 @@ def check_sources():
             "private const OPTION = 'sessivue_settings'" in core and
             "private const META = '_sessivue_presence'" in core,
             "Previous settings migrate into separately owned SessiVue keys")
+    require("is_multisite() && ! is_super_admin()" in core,
+            "Multisite shared-session details restricted to network super administrators")
+    for relative in ("sessivue.php", "includes/class-sessivue.php", "assets/admin.css", "assets/admin.js"):
+        runtime = (ROOT / relative).read_text(encoding="utf-8")
+        if relative == "includes/class-sessivue.php":
+            runtime = runtime.replace("session_radar_settings", "").replace("amino_orbit_settings", "")
+        require(not re.search(r"(?i)(?:amino[_-]?orbit|session[_-]?radar|aminoOrbit)", runtime),
+                f"Current runtime file has no obsolete identity: {relative}")
+    require("SessiVue_Plugin" in core and "sessivue_ping" in core and "sessivue_refresh" in core,
+            "Current PHP class and AJAX hooks use SessiVue identity")
+    require("sessivueConfig" in (ROOT / "assets/admin.js").read_text(encoding="utf-8"),
+            "Current JS configuration uses SessiVue identity")
     require("activity_enabled' => 0" in (ROOT / "includes/class-sessivue.php").read_text(encoding="utf-8"),
             "Activity collection default is OFF")
     require("self::META . '_site_' . (int) get_current_blog_id()" in core,

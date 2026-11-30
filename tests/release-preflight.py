@@ -31,7 +31,7 @@ def check_sources():
     stable = re.search(r"^Stable tag:\s*(\S+)", readme, re.M)
     require(bool(re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+)?", version)), "Numeric semantic plugin version")
     require(stable is not None and stable.group(1) == version, "PHP header matches readme stable tag")
-    require(f"AMINO_ORBIT_VERSION', '{version}'" in plugin, "Runtime constant matches plugin header")
+    require(f"SESSIVUE_VERSION', '{version}'" in plugin, "Runtime constant matches plugin header")
     description = header(plugin, "Description")
     require(len(description) < 140, "Description fits WordPress.org plugin header guideline")
     require(header(plugin, "Text Domain") == "sessivue", "Plugin text domain matches slug")
@@ -41,14 +41,14 @@ def check_sources():
     require((ROOT / "LICENSE").is_file(), "License file included")
     require("Contributors: aminostudio" in readme, "WordPress.org contributor name is documented for manual verification")
     require("== Privacy ==" in readme and "== Installation ==" in readme, "Readme documents privacy and installation")
-    core = (ROOT / "includes/class-amino-orbit.php").read_text(encoding="utf-8")
+    core = (ROOT / "includes/class-sessivue.php").read_text(encoding="utf-8")
     require("load_plugin_textdomain" not in core and "load_textdomain(" not in core,
             "WordPress.org runtime relies on native translation packs")
     require(all((ROOT / "languages" / f"sessivue-{locale}.po").is_file()
                 for locale in ("fr_FR", "es_ES")),
             "French and Spanish PO sources retained for WordPress Polyglots")
 
-    require(not re.search(r"\b(?:Orbit|Session Radar)\b", readme, re.I),
+    require(not re.search(r"\b(?:SessiVue|Session Radar)\b", readme, re.I),
             "Public WordPress.org readme uses only the SessiVue name")
     require("No WordPress.org submission has occurred" not in readme,
             "Public changelog does not contradict the existing WordPress.org submission")
@@ -56,24 +56,24 @@ def check_sources():
     public_docs = (ROOT / "README.md").read_text(encoding="utf-8")
     require("sessivue/" in public_docs and "place the `sessivue` directory" in public_docs,
             "Public README explains the actual install directory")
-    require("├── includes/class-amino-orbit.php" in public_docs,
+    require("├── includes/class-sessivue.php" in public_docs,
             "Public README accurately names the internal PHP class file")
     require("Rename in progress" not in public_docs,
             "Public README does not claim the completed repository rename is pending")
     require("== Frequently Asked Questions ==" in readme, "Readme has a support-oriented FAQ")
     require("== Changelog ==" in readme and f"= {version} =" in readme,
             "Current version has a readme changelog entry")
-    for relative in ("includes/class-amino-orbit.php", "uninstall.php", "assets/admin.js",
+    for relative in ("includes/class-sessivue.php", "uninstall.php", "assets/admin.js",
                      "assets/admin.css", "languages/sessivue-fr_FR.po",
                      "languages/sessivue-es_ES.po", "languages/sessivue-fr_FR.mo",
                      "languages/sessivue-es_ES.mo"):
         require((ROOT / relative).is_file(), f"Required plugin file: {relative}")
     require("get_option( 'session_radar_settings', false )" in core and
-            "get_option( 'amino_orbit_settings', false )" in core and
+            "get_option( '__LEGACY_SESSIVUE_OPTION__', false )" in core and
             "private const OPTION = 'sessivue_settings'" in core and
             "private const META = '_sessivue_presence'" in core,
             "Previous settings migrate into separately owned SessiVue keys")
-    require("activity_enabled' => 0" in (ROOT / "includes/class-amino-orbit.php").read_text(encoding="utf-8"),
+    require("activity_enabled' => 0" in (ROOT / "includes/class-sessivue.php").read_text(encoding="utf-8"),
             "Activity collection default is OFF")
     require("self::META . '_site_' . (int) get_current_blog_id()" in core,
             "Site-specific presence metadata key uses current blog ID")
@@ -98,7 +98,7 @@ def check_zip(path, version):
                 "Single safe sessivue top-level directory")
         required = {"sessivue/sessivue.php", "sessivue/readme.txt",
                     "sessivue/uninstall.php", "sessivue/LICENSE",
-                    "sessivue/includes/class-amino-orbit.php",
+                    "sessivue/includes/class-sessivue.php",
                     "sessivue/assets/admin.js", "sessivue/assets/admin.css"}
         require(required.issubset(set(names)), "Required English runtime files included")
         require(not any(name.endswith((".po", ".mo", ".pot")) for name in names),

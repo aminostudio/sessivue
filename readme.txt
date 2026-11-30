@@ -21,7 +21,7 @@ It distinguishes between:
 
 "Session open" does not mean the user is online. SessiVue does not follow anonymous visitors or frontend behavior. It stores no extra IP address or raw authentication token. An administrator can optionally display the IP recorded by WordPress in each session.
 
-The dashboard widget is visible to administrators by default. Under Settings > SessiVue, administrators can permit other roles to see it, adjust the inactivity threshold, change the refresh interval (30/60/120/180s), and show IP addresses to administrators only.
+On standard WordPress installations, the dashboard widget is visible to administrators by default, and they can optionally authorize other roles. On WordPress Multisite, the widget and all session refresh responses are restricted to network super administrators because WordPress authentication sessions are shared across the network. Configure the inactivity threshold, refresh interval (30/60/120/180s), and optional IP display in Settings > SessiVue.
 
 == Languages ==
 
@@ -63,7 +63,7 @@ No. It is disabled by default. An administrator must explicitly enable it in Set
 
 = Who can see session information? =
 
-Administrators have access. An administrator may grant read-only widget access to additional roles. IP addresses from native WordPress sessions are hidden by default and can only be revealed to administrators.
+On standard WordPress installations, administrators have access and may authorize additional roles. On Multisite, only network super administrators can view the session widget or refresh it, even if site-level roles were previously authorized. Shared login times, devices and IP addresses are never exposed to subsite administrators. IP display is hidden by default.
 
 = Can SessiVue log users out or revoke their sessions? =
 
@@ -91,7 +91,9 @@ The minimums are WordPress 6.4 and PHP 8.0. English is available by default. Fre
 
 == Changelog ==
 
-= 1.0.0 =
+ = 1.0.0 =
+* On Multisite, limits network-shared session details to network super administrators, including AJAX refresh; site administrators and editors cannot access them.
+* Uses consistent SessiVue-only runtime class, AJAX hooks, UI selectors and asset identifiers.
 * Isolates Multisite activity per blog, including GDPR tools and scheduled cleanup. Ambiguous unscoped legacy records are discarded once instead of being migrated between sites.
 * Prepared the initial SessiVue submission candidate for WordPress.org review.
 * Adds a documented FAQ and strict integrity and version checks to the private build process.

@@ -111,6 +111,34 @@ async function main() {
     const panel = page.locator('#sessivue-panel');
     await panel.waitFor({ state: 'visible', timeout: 12000 });
     check(await panel.count() === 1, 'Dashboard widget is visible to administrator');
+    // The 1.0.0 review replaces CSS/JS without bumping the plugin version.
+    // CI must assert actual computed layout and content-derived asset cache keys.
+    const styled = await page.evaluate(() => {
+      const header = document.querySelector('#sessivue-panel .sessivue__header');
+      const stats = document.querySelector('#sessivue-panel .sessivue__stats');
+      const card = document.querySelector('#sessivue-panel .sessivue__user');
+      const css = document.getElementById('sessivue-admin-css');
+      const js = document.getElementById('sessivue-admin-js');
+      const cssUrl = css ? new URL(css.href, location.href) : null;
+      const scriptUrl = js ? new URL(js.src, location.href) : null;
+      return {
+        background: header ? getComputedStyle(header).backgroundImage : '',
+        statsDisplay: stats ? getComputedStyle(stats).display : '',
+        cardDisplay: card ? getComputedStyle(card).display : '',
+        cssVersion: cssUrl ? cssUrl.searchParams.get('ver') : null,
+        jsVersion: scriptUrl ? scriptUrl.searchParams.get('ver') : null,
+        cssFound: Boolean(css),
+        jsFound: Boolean(js)
+      };
+    });
+    check(styled.cssFound && styled.jsFound, 'Dashboard enqueues actual SessiVue CSS and JS assets');
+    check(styled.background.includes('linear-gradient') &&
+      styled.statsDisplay === 'grid' && styled.cardDisplay === 'flex',
+      'Browser applies SessiVue styled gradient, three-column stats and card layout');
+    check(/^1\\.0\\.0-[a-f0-9]{12}$/.test(styled.cssVersion || '') &&
+      /^1\\.0\\.0-[a-f0-9]{12}$/.test(styled.jsVersion || ''),
+      'Asset URLs have content hashes, so repeated 1.0.0 uploads cannot reuse stale styles');
+
     check([true, 1, '1'].includes(await page.evaluate(() => window.sessivueConfig.trackActivity)),
       'Disposable site explicitly enables activity monitoring');
     check(Number(await page.evaluate(() => window.sessivueConfig.refreshMs)) === 30000,

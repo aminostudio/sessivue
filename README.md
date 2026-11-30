@@ -1,6 +1,6 @@
 # SessiVue 🪐
 
-> **WordPress.org review:** The 1.0.0 candidate was submitted **November 16, 2026**, under its former name `session-radar`. The reviewer requested corrections **November 20, 2026**. **SessiVue** (`sessivue`) is the selected new identity, but its slug is not reserved, the corrected ZIP has not been uploaded, and the plugin is not yet approved. See [migration instructions](docs/SESSIVUE-MIGRATION.md).
+> **WordPress.org review:** The 1.0.0 candidate was submitted **November 16, 2026**, under its former name `session-radar`. The reviewer requested corrections **November 20, 2026**. **SessiVue** (`sessivue`) is now the assigned WordPress.org slug; approval remains pending. Corrections are being submitted through the existing review application. See [migration instructions](docs/SESSIVUE-MIGRATION.md).
 
 **A lightweight WordPress dashboard presence monitor, designed by Amino Studio.**
 
@@ -62,7 +62,7 @@ This is site-owner authorization, **not a declaration of consent or legal compli
 ~~~text
 sessivue/
 ├── sessivue.php
-├── includes/class-amino-orbit.php
+├── includes/class-sessivue.php
 ├── assets/admin.css
 ├── assets/admin.js
 ├── uninstall.php
@@ -211,7 +211,7 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 ## Quality assurance
 
 - [v0.3.0 audit evidence](docs/QA-0.3.0.md) distinguishes checks performed from pending WordPress integration tests.
-- [Pre-release QA checklist](https://github.com/aminostudio/session-radar/issues/1) tracks the remaining release gates.
+- [Pre-release QA checklist](https://github.com/aminostudio/sessivue/issues/1) tracks the remaining release gates.
 - [GitHub Actions CI and AJAX authorization checks](docs/CI-0.3.2.md) confirm syntax, smoke, cleanup, gettext and security suites on PHP 8.0, 8.2 and 8.4.
 
 - [Plugin Check 0.3.1 findings](docs/PLUGIN-CHECK-0.3.1.md) records all three warnings and their technical disposition.

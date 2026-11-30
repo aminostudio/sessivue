@@ -27,7 +27,7 @@ update_option(
 
 $created = 0;
 for ( $i = 1; $i <= 8; $i++ ) {
-    $login = sprintf( 'orbit_load_admin_%02d', $i );
+    $login = sprintf( 'sessivue_load_admin_%02d', $i );
     if ( get_user_by( 'login', $login ) ) {
         WP_CLI::error( 'Load-test admin already exists; fixture must run only once.' );
     }
@@ -36,7 +36,7 @@ for ( $i = 1; $i <= 8; $i++ ) {
         array(
             'user_login' => $login,
             'user_pass'  => 'temporary-ci-load-password-not-reused',
-            'user_email' => sprintf( 'orbit-load-%02d@orbit-ci.invalid', $i ),
+            'user_email' => sprintf( 'sessivue-load-%02d@sessivue-ci.invalid', $i ),
             'role'       => 'administrator',
         )
     );

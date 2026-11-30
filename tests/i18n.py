@@ -5,7 +5,7 @@ import re
 import struct
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-CODE = (ROOT / 'includes/class-amino-orbit.php').read_text(encoding='utf-8')
+CODE = (ROOT / 'includes/class-sessivue.php').read_text(encoding='utf-8')
 PATTERN = r"(?:__|esc_html_e|esc_attr__|esc_html__)\(\s*'((?:[^'\\]|\\.)*)'\s*,\s*'sessivue'"
 source = set(re.findall(PATTERN, CODE))
 assert len(source) >= 36, f'Insufficient translated messages: {len(source)}'

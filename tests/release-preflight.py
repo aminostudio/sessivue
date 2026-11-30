@@ -48,7 +48,7 @@ def check_sources():
                 for locale in ("fr_FR", "es_ES")),
             "French and Spanish PO sources retained for WordPress Polyglots")
 
-    require(not re.search(r"\b(?:SessiVue|Session Radar)\b", readme, re.I),
+    require(not re.search(r"\b(?:Session Radar|Amino Orbit)\b", readme, re.I),
             "Public WordPress.org readme uses only the SessiVue name")
     require("No WordPress.org submission has occurred" not in readme,
             "Public changelog does not contradict the existing WordPress.org submission")
@@ -69,7 +69,7 @@ def check_sources():
                      "languages/sessivue-es_ES.mo"):
         require((ROOT / relative).is_file(), f"Required plugin file: {relative}")
     require("get_option( 'session_radar_settings', false )" in core and
-            "get_option( '__LEGACY_SESSIVUE_OPTION__', false )" in core and
+            "get_option( 'amino_orbit_settings', false )" in core and
             "private const OPTION = 'sessivue_settings'" in core and
             "private const META = '_sessivue_presence'" in core,
             "Previous settings migrate into separately owned SessiVue keys")

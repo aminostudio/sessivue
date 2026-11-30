@@ -34,18 +34,18 @@ function verify( $condition, $message ) {
     if ( ! $condition ) { fwrite( STDERR, "FAIL: $message\n" ); exit( 1 ); }
     echo "PASS: $message\n";
 }
-require dirname( __DIR__ ) . '/includes/class-amino-orbit.php';
+require dirname( __DIR__ ) . '/includes/class-sessivue.php';
 $now = time();
 $GLOBALS['state']['meta'] = array(
     1 => array( 'recent' => $now - 40 ),
     2 => array( 'recent' => $now - 50, 'expired' => $now - DAY_IN_SECONDS - 50 ),
     3 => array( 'expired' => $now - DAY_IN_SECONDS - 50 ),
 );
-Amino_Orbit::cleanup_presence();
+SessiVue_Plugin::cleanup_presence();
 verify( $GLOBALS['state']['updates'] === 1, 'Only modified metadata is updated' );
 verify( $GLOBALS['state']['deletes'] === 1, 'Only entirely expired metadata is deleted' );
 verify( isset( $GLOBALS['state']['meta'][1]['recent'], $GLOBALS['state']['meta'][2]['recent'] ) && ! isset( $GLOBALS['state']['meta'][2]['expired'] ), 'Recent metadata survives cleanup' );
-Amino_Orbit::cleanup_presence();
+SessiVue_Plugin::cleanup_presence();
 verify( $GLOBALS['state']['updates'] === 1 && $GLOBALS['state']['deletes'] === 1, 'Repeated cleanup performs no writes on unchanged records' );
 $previous = $GLOBALS['state']['meta'][1];
 $GLOBALS['state']['meta'][1]['new_ping'] = $now;

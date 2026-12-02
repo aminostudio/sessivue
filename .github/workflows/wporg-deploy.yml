@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${{ github.event.release.tag_name }}"
+          TAG="$GITHUB_REF_NAME"
           [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             echo "Release tag must be 1.0.1-style, without v prefix."; exit 1;
           }
@@ -56,9 +56,9 @@ jobs:
           # PO/POT/MO sources remain in Git. WordPress.org serves approved packs.
           (
             cd "$RUNNER_TEMP/sessivue-svn-package"
-            zip -qr "$RUNNER_TEMP/sessivue-${{ github.event.release.tag_name }}.zip" sessivue
+            zip -qr "$RUNNER_TEMP/sessivue-$GITHUB_REF_NAME.zip" sessivue
           )
-          python3 tests/release-preflight.py "$RUNNER_TEMP/sessivue-${{ github.event.release.tag_name }}.zip"
+          python3 tests/release-preflight.py "$RUNNER_TEMP/sessivue-$GITHUB_REF_NAME.zip"
 
       - name: Publish to WordPress.org SVN
         uses: 10up/action-wordpress-plugin-deploy@stable

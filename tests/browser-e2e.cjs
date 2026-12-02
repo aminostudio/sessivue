@@ -26,7 +26,9 @@ const versionHeader = readFileSync(resolve(__dirname, '..', 'sessivue.php'), 'ut
   .match(/^ \* Version: (\d+\.\d+\.\d+)$/m);
 assert.ok(versionHeader, 'SessiVue plugin version header must exist');
 const pluginVersion = versionHeader[1];
-const assetVersionPattern = new RegExp('^' + pluginVersion.split('.').join('\\.') + '-[a-f0-9]{12}' + '(condition, description) {
+const assetVersionPattern = new RegExp('^' + pluginVersion.split('.').join('\\.') + '-[a-f0-9]{12}' + '$');
+
+function check(condition, description) {
   assert.ok(condition, description);
   console.log('PASS: ' + description);
 }

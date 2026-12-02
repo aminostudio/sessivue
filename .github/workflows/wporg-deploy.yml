@@ -1,0 +1,69 @@
+name: Publish SessiVue to WordPress.org
+
+# A GitHub release is an explicit, auditable production publication gate.
+# Publishing a prerelease or merging into main never deploys to WordPress.org.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sessivue-wordpress-org
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event.release.prerelease == false }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact published tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Validate release identity and compile local test catalogs
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Release tag must be 1.0.1-style, without v prefix."; exit 1;
+          }
+          [[ "$TAG" != "1.0.0" ]] || {
+            echo "The existing 1.0.0 release must not be overwritten."; exit 1;
+          }
+          HEADER_VERSION="$(sed -n 's/^ \* Version: //p' sessivue.php | head -n 1)"
+          STABLE_VERSION="$(sed -n 's/^Stable tag: //p' readme.txt | head -n 1)"
+          [[ "$TAG" == "$HEADER_VERSION" && "$TAG" == "$STABLE_VERSION" ]] || {
+            echo "Tag, PHP plugin version, and readme Stable tag do not match."; exit 1;
+          }
+          python3 scripts/build-i18n.py
+          php -l sessivue.php
+          php -l includes/class-sessivue.php
+          php -l uninstall.php
+          python3 tests/release-preflight.py
+
+      - name: Build the reviewed distribution allowlist
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEST="$RUNNER_TEMP/sessivue-svn-package/sessivue"
+          mkdir -p "$DEST"
+          cp sessivue.php uninstall.php readme.txt README.md LICENSE "$DEST/"
+          cp -R assets includes "$DEST/"
+          # PO/POT/MO sources remain in Git. WordPress.org serves approved packs.
+          (
+            cd "$RUNNER_TEMP/sessivue-svn-package"
+            zip -qr "$RUNNER_TEMP/sessivue-$GITHUB_REF_NAME.zip" sessivue
+          )
+          python3 tests/release-preflight.py "$RUNNER_TEMP/sessivue-$GITHUB_REF_NAME.zip"
+
+      - name: Publish to WordPress.org SVN
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: sessivue
+          BUILD_DIR: ${{ runner.temp }}/sessivue-svn-package/sessivue

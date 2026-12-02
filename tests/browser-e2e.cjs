@@ -20,6 +20,15 @@ const EDITOR_PASSWORD = 'temporary-editor-ci-password';
 const WP_ROOT = process.env.WP_ROOT || '/tmp/sessivue-wp';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const QA_FILE = resolve(__dirname, 'browser-fixture.php');
+// Validate cache-busting asset URLs against the plugin version under test.
+const { readFileSync } = require('node:fs');
+const header = readFileSync(resolve(__dirname, '..', 'sessivue.php'), 'utf8');
+const pluginVersionMatch = header.match(/^ \* Version: (\d+\.\d+\.\d+)$/m);
+assert.ok(pluginVersionMatch, 'Plugin header must provide a semantic release version');
+const pluginVersion = pluginVersionMatch[1];
+const assetVersionPattern = new RegExp(
+  '^' + pluginVersion.split('.').join('\\.') + '-[a-f0-9]{12}' + '$'
+);
 
 function check(condition, description) {
   assert.ok(condition, description);
@@ -111,8 +120,7 @@ async function main() {
     const panel = page.locator('#sessivue-panel');
     await panel.waitFor({ state: 'visible', timeout: 12000 });
     check(await panel.count() === 1, 'Dashboard widget is visible to administrator');
-    // The 1.0.0 review replaces CSS/JS without bumping the plugin version.
-    // CI must assert actual computed layout and content-derived asset cache keys.
+    // Verify computed layout and content-hash asset URLs for every release.
     const styled = await page.evaluate(() => {
       const header = document.querySelector('#sessivue-panel .sessivue__header');
       const stats = document.querySelector('#sessivue-panel .sessivue__stats');
@@ -135,9 +143,9 @@ async function main() {
     check(styled.background.includes('linear-gradient') &&
       styled.statsDisplay === 'grid' && styled.cardDisplay === 'flex',
       'Browser applies SessiVue styled gradient, three-column stats and card layout');
-    check(/^1\.0\.0-[a-f0-9]{12}$/.test(styled.cssVersion || '') &&
-      /^1\.0\.0-[a-f0-9]{12}$/.test(styled.jsVersion || ''),
-      'Asset URLs have content hashes, so repeated 1.0.0 uploads cannot reuse stale styles');
+    check(assetVersionPattern.test(styled.cssVersion || '') &&
+      assetVersionPattern.test(styled.jsVersion || ''),
+      'Asset URLs include version ' + pluginVersion + ' and content hashes to prevent stale styles');
 
     check([true, 1, '1'].includes(await page.evaluate(() => window.sessivueConfig.trackActivity)),
       'Disposable site explicitly enables activity monitoring');

@@ -1,9 +1,9 @@
 name: SessiVue checks
 
 on:
-  # Run on main merges and PR updates, not twice for every feature push.
+  # Check main and release branches; feature work is validated through PRs.
   push:
-    branches: [main]
+    branches: [main, 'release/**']
   pull_request:
   workflow_dispatch:
 
@@ -49,8 +49,10 @@ jobs:
         run: php tests/multisite-presence.php
       - name: Compiled translation catalog tests
         run: python3 tests/i18n.py
-      - name: JavaScript syntax check
-        run: node --check assets/admin.js
+      - name: JavaScript and browser QA syntax checks
+        run: |
+          node --check assets/admin.js
+          node --check tests/browser-e2e.cjs
       - name: WordPress.org structural release preflight
         run: python3 tests/release-preflight.py
 

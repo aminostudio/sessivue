@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SessiVue
  * Description: See WordPress login sessions and recent admin activity in a privacy-focused dashboard widget.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: Amino Studio
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SESSIVUE_VERSION', '1.0.0' );
+define( 'SESSIVUE_VERSION', '1.0.1' );
 define( 'SESSIVUE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-sessivue.php';

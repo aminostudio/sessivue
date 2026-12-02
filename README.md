@@ -1,6 +1,6 @@
 # SessiVue 🪐
 
-> **WordPress.org review:** SessiVue 1.0.0 is under review through the existing application (initial submission **November 16, 2026**). The assigned slug is `sessivue`; approval is still pending. See [migration instructions](docs/SESSIVUE-MIGRATION.md) and [release gates](docs/RELEASE-GATES-1.0.md).
+> **WordPress.org:** [SessiVue](https://wordpress.org/plugins/sessivue/) is published under the `sessivue` slug. GitHub is the development source; stable updates are delivered from WordPress.org SVN. See the [release process](docs/wordpress-org-release.md) and [1.0.1 preflight](docs/RELEASE-GATES-1.0.1.md).
 
 **A lightweight WordPress dashboard presence monitor, designed by Amino Studio.**
 
@@ -42,7 +42,7 @@ A valid WordPress session is **not proof that someone is at their keyboard**. Th
 
 This is site-owner authorization, **not a declaration of consent or legal compliance on behalf of every user**. The site operator must inform affected team members and establish an appropriate legal basis where required. The WordPress Privacy Policy Guide receives editable suggested disclosure text.
 
-[Current release gates](docs/RELEASE-GATES-1.0.md) and [migration/privacy notes](docs/SESSIVUE-MIGRATION.md).
+[Historical 1.0.0 release-gate evidence](docs/RELEASE-GATES-1.0.md), [1.0.1 release preflight](docs/RELEASE-GATES-1.0.1.md) and [migration/privacy notes](docs/SESSIVUE-MIGRATION.md).
 
 ## Privacy and security
 
@@ -88,17 +88,22 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 
 ## Changelog
 
-### 1.0.0 (stable candidate, awaiting final acceptance)
+### 1.0.1 (maintenance release candidate)
+- Correct public documentation and WordPress.org translation-pack instructions.
+- Synchronize the PHP plugin version, readme stable tag, and changelog for the first update.
+- No change to session detection, activity monitoring, permissions, stored settings, or privacy behavior.
+
+### 1.0.0 (first public stable release)
 - Fixed stale CSS/JS after same-version ZIP replacement: assets now use content-hash cache keys; browser CI verifies computed SessiVue styling.
 - Review correction (November 30, 2026): network super administrator restriction for shared Multisite session details, plus full SessiVue runtime naming normalization.
 - Reviewer follow-up (November 26, 2026): fixed shared-usermeta activity leakage across WordPress Multisite sites, including privacy, cleanup and legacy data.
 - Initial 1.0.0 build submitted for review on November 16, 2026; the WordPress.org Plugin Review Team requested corrections on November 20, 2026.
-- Do not submit publicly until an explicit approval after all release gates pass.
+- Approved for publication as the initial WordPress.org stable version; the original review chronology is preserved in the 1.0.0 release-gate document.
 
 
 ### v0.9.0 (private development candidate)
 - Reset all local session filters, show no-match feedback and offer compact view, with a11y checks.
-- The official directory submission remains under review; GitHub releases are not an approval.
+- Public distribution happens through WordPress.org SVN; historical private milestones do not trigger updates.
 
 ### v0.8.0 (private development)
 - Restrict local role selection to already-rendered authorized sessions.
@@ -200,7 +205,8 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 - [x] Run and triage the first full Plugin Check export (0 errors, 3 documented warnings).
 - [x] Measure warm/cold query cost and limited eight-admin concurrent polling in disposable CI.
 - [ ] Complete manual screen-reader and actual 200%/400% browser zoom checks.
-- [ ] Complete WordPress.org-specific distribution review and prepare a public stable release after remaining human checks.
+- [x] Complete initial WordPress.org submission and publish 1.0.0.
+- [ ] Review the first 1.0.1 SVN update in a controlled LAB test before enabling production auto-updates.
 
 ## License
 
@@ -208,7 +214,7 @@ English (`en_US`) is the source language and needs no pack. French (`fr_FR`) and
 
 ## Status
 
-**Amino #LAB has been manually upgraded to v0.5.0 (WordPress reported a successful plugin update). Versions 0.6–0.9 remain GitHub development milestones and have not been installed on #LAB in this workflow.** Real WordPress, Chromium, automatic accessibility checks, three browser languages, official Plugin Check and a limited eight-administrator concurrent HTTP test now pass. Manual assistive-technology and actual browser zoom tests remain before public release.
+**Current distribution:** SessiVue 1.0.0 is available through WordPress.org. CI covers real WordPress, Chromium, accessibility automation, translations tested locally, official Plugin Check and limited concurrency checks. The historical #LAB version notes below describe earlier development milestones, not the current installation. Manual assistive-technology and real browser-zoom checks remain recommended for new releases.
 
 ## Quality assurance
 

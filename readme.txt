@@ -4,7 +4,7 @@ Tags: sessions, dashboard, activity, logins, privacy
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,7 @@ On standard WordPress installations, the dashboard widget is visible to administ
 
 == Languages ==
 
-English (en_US) is the source language and works without a translation pack. French (fr_FR) and Spanish (es_ES) translation catalogs are maintained in the public GitHub repository for contribution to translate.wordpress.org. Once the plugin is approved and its translations are validated by the WordPress translation community, WordPress automatically downloads language packs according to the user's selected admin language. The WordPress.org distribution ZIP does not ship PO/MO files or manually load the text domain.
+English (en_US) is the source language and works without a translation pack. French (fr_FR) and Spanish (es_ES) translation catalogs are maintained in the public GitHub repository for contribution to translate.wordpress.org. Once translations are approved and published by the WordPress translation community, WordPress automatically downloads language packs according to the user's selected admin language. The WordPress.org distribution ZIP does not ship PO/MO files or manually load the text domain.
 
 == Installation ==
 
@@ -91,6 +91,10 @@ The minimums are WordPress 6.4 and PHP 8.0. English is available by default. Fre
 
 == Changelog ==
 
+= 1.0.1 =
+* Maintenance update for WordPress.org distribution: synchronized release metadata and corrected public guidance about translation packs.
+* No change to session detection, activity monitoring, stored settings, role permissions, or privacy behavior.
+
 = 1.0.0 =
 * CSS and JavaScript asset URLs use content hashes, so repeated reviewer ZIP updates at version 1.0.0 cannot reuse stale browser or CDN files.
 * On Multisite, limits network-shared session details to network super administrators, including AJAX refresh; site administrators and editors cannot access them.
@@ -99,7 +103,7 @@ The minimums are WordPress 6.4 and PHP 8.0. English is available by default. Fre
 * Prepared the initial SessiVue submission candidate for WordPress.org review.
 * Adds a documented FAQ and strict integrity and version checks to the private build process.
 * Carries forward all session controls, default-off activity monitoring and native WordPress privacy tools from 0.9.0.
-* This changelog records the initial release candidate, not confirmation of WordPress.org directory approval.
+* Initial public stable release of SessiVue.
 
 
 = 0.9.0 =
